@@ -748,13 +748,16 @@ async function fetchWeather(){
   const L=curLoc();
   try{
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
-    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,precipitation,weather_code&timezone=auto`,{signal:ctl.signal});
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,precipitation,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&forecast_days=4&timezone=auto`,{signal:ctl.signal});
     clearTimeout(to);
     if(!r.ok)throw new Error("HTTP "+r.status);
-    const c=(await r.json()).current,t=Math.round(c.temperature_2m),code=c.weather_code;
+    const J=await r.json(),c=J.current,t=Math.round(c.temperature_2m),code=c.weather_code;
     const rain=c.precipitation>0||(code>=51&&code<=99);
     S.weather=rain?"lluvia":t<=2?"helada":t>=34?"calor":(code===3||code===45||code===48)?"nublado":"sol";
-    wx.msg=`${t} °C ahora · Fuente: Open-Meteo`;save();
+    wx.msg=`${t} °C ahora · Fuente: Open-Meteo`;
+    try{const d=J.daily,n=["hoy","mañana","pasado mañana","en 3 días"];
+      wx.detail=`Ahora hace ${t} °C en ${L.name} (${WEATHER[S.weather].label.toLowerCase()}). Previsión Open-Meteo: `+d.time.map((_,i)=>`${n[i]}: ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])} °C, lluvia ${d.precipitation_sum[i]} mm (prob. ${d.precipitation_probability_max[i]}%)`).join("; ")+".";}catch(e){}
+    save();
   }catch(e){wx.msg="no se pudo obtener el tiempo real; elige uno a mano";}
   render();
 }
@@ -827,7 +830,7 @@ if(sb){
 function huertoResumen(){
   try{
     const L=curLoc(),np=S.beds.reduce((a,b)=>a+b.plants.length,0);
-    let t=`Huerto "${S.garden.name}" de ${num(S.garden.w)} por ${num(S.garden.h)} metros en ${L.name} (suelo ${L.soil}). Tiempo hoy: ${WEATHER[S.weather].label}. Hoy es ${todayStr()}. Tiene ${S.beds.length} elementos y ${np} plantas.`;
+    let t=`Huerto "${S.garden.name}" de ${num(S.garden.w)} por ${num(S.garden.h)} metros en ${L.name} (suelo ${L.soil}). Tiempo hoy: ${WEATHER[S.weather].label}. ${wx.detail||""} Hoy es ${todayStr()}. Tiene ${S.beds.length} elementos y ${np} plantas.`;
     if(!S.beds.length)return t+" Todavía no ha añadido bancales ni macetas.";
     for(const b of S.beds){
       const m=latest(b);
