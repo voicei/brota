@@ -425,14 +425,14 @@ function viewZona(){
    <label class="f" for="city">Ciudad</label><select id="city" data-city>${Object.keys(CITIES).map(k=>`<option value="${k}" ${k===S.city?"selected":""}>${CITIES[k].name}</option>`).join("")}</select>
    <div class="mrow"><span class="cp">🌊 ${L.sea<2?"Junto al mar":"A "+L.sea+" km del mar"}</span><span class="cp">☀️ ${num(L.sun)} h de sol de media</span><span class="cp">🪨 Suelo ${L.soil}</span></div>
    <button class="btn sm" data-geo>📍 Usar mi ubicación</button>
-   <div class="note">En la app real, tu ubicación llega del GPS. Con ella se consulta el tiempo, la lluvia y las horas de sol (Open-Meteo) y se estima el pH de tu zona (SoilGrids). En este prototipo eliges la ciudad a mano.</div></div>
+   <div class="note">Elige tu ciudad o pulsa «Usar mi ubicación» para que se elija la más cercana. Con ella se consulta el tiempo real y la previsión (Open-Meteo).</div></div>
   <div class="card"><b>🗺️ Mi espacio</b>
    <label class="f" for="gn">Nombre</label><input type="text" id="gn" data-g="name" value="${esc(g.name)}">
    <div class="r2"><div><label class="f" for="gw">Ancho (m)</label><input type="number" id="gw" data-g="w" min="1" max="30" step=".1" value="${g.w}"></div><div><label class="f" for="gh">Largo (m)</label><input type="number" id="gh" data-g="h" min="1" max="30" step=".1" value="${g.h}"></div></div>
    <div class="r2"><div><label class="f" for="gf">Suelo del espacio</label><select id="gf" data-g="floor"><option value="terraza" ${g.floor==="terraza"?"selected":""}>Terraza / baldosa</option><option value="hierba" ${g.floor==="hierba"?"selected":""}>Hierba</option><option value="tierra" ${g.floor==="tierra"?"selected":""}>Tierra</option></select></div>
    <div><label class="f" for="gs">El sol entra por el</label><select id="gs" data-g="sunSide"><option value="S" ${g.sunSide==="S"?"selected":""}>Sur</option><option value="N" ${g.sunSide==="N"?"selected":""}>Norte</option><option value="E" ${g.sunSide==="E"?"selected":""}>Este</option><option value="O" ${g.sunSide==="O"?"selected":""}>Oeste</option></select></div></div></div>
   <div class="card"><b>🔬 Qué datos pone cada cosa</b>
-   <div class="note">Tiempo, lluvia y horas de sol: automáticos (Open-Meteo). pH de tu zona: estimado (SoilGrids). Hierro, potasio, nitrógeno y sal: los apuntas tú con un kit de análisis, porque ninguna fuente pública los da para tu maceta. Riegos, podas y cosechas: los apuntas tú o los confirmas desde las tareas.</div>
+   <div class="note">Tiempo y previsión: automáticos (Open-Meteo). Hierro, potasio, nitrógeno y sal: los apuntas tú con un kit de análisis, porque ninguna fuente pública los da para tu maceta. Riegos, podas y cosechas: los apuntas tú o los confirmas desde las tareas.</div>
    <div class="note">Si has iniciado sesión, tu huerto se guarda en tu cuenta (Supabase) y lo abres desde cualquier móvil. Sin cuenta, se queda solo en este navegador. Con el botón 🎙️ Voz, el asistente (ElevenLabs) conoce tu huerto y te responde con tus datos.</div></div>
   ${accountCard()}
   <div class="card"><b>👥 Privacidad y amigos</b>
@@ -440,7 +440,7 @@ function viewZona(){
    <label class="chk"><input type="checkbox" data-share="soil" ${S.social.share.soil?"checked":""}> Mostrar el análisis de mi tierra</label>
    <label class="chk"><input type="checkbox" data-share="city" ${S.social.share.city?"checked":""}> Mostrar mi ciudad</label>
    <div class="note">Nunca se comparte tu ubicación exacta, solo la ciudad si tú quieres. Tus notas y tu diario son siempre privados. Solo se publican las cosechas y siembras si tu huerto no es privado.</div></div>
-  <div class="card"><b>Datos del prototipo</b><div class="mrow"><button class="btn sm" data-reset="sample">Cargar huerto de ejemplo</button><button class="btn sm warn" data-reset="empty">Empezar vacío</button></div></div>`;
+  <div class="card"><b>Datos del huerto</b><div class="mrow"><button class="btn sm" data-reset="sample">Cargar huerto de ejemplo</button><button class="btn sm warn" data-reset="empty">Empezar vacío</button></div></div>`;
 }
 function render(){
   const v=ui.view,n=tasks().length;
@@ -619,7 +619,7 @@ function geo(){
       let best=null,bd=1e9;
       for(const k in CITIES){const c=CITIES[k],d=Math.hypot(c.lat-pos.coords.latitude,(c.lon-pos.coords.longitude)*.8);if(d<bd){bd=d;best=k;}}
       setCity(best,true);
-    },()=>toast("Aquí no puedo usar el GPS (es un prototipo). Elige tu ciudad en la lista. En la app real sí."),{timeout:8000});
+    },()=>toast("No he podido usar tu ubicación. Elige tu ciudad en la lista."),{timeout:8000});
   }catch(e){toast("Aquí no puedo usar el GPS. Elige tu ciudad en la lista.");}
 }
 
