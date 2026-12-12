@@ -7,83 +7,184 @@
 <title>Brota · Administración</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--g0:#0f3d22;--g1:#14532d;--g2:#2f9e5b;--g3:#6fcf7f;--bg:#f3f7f1;--ink:#1d2b22;--mute:#5f7366;--line:#e1ebdf;--card:#fff;--warn:#b45309;--bad:#b42318}
 *{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#f1f7ee;color:#1d4d2e}
-header{background:#14532d;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-header h1{margin:0;font-size:20px}
-main{max-width:1000px;margin:0 auto;padding:18px}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 2px 0 rgba(20,83,45,.1)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 0 rgba(20,83,45,.1)}
-.kpi b{display:block;font-size:30px}.kpi span{font-size:13px;opacity:.8}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #e3efe0;vertical-align:middle}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:linear-gradient(120deg,var(--g0),var(--g1));color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;display:flex;align-items:center;gap:10px}
+header .sub{opacity:.75;font-weight:400;font-size:13px}
+#who{display:flex;align-items:center;gap:10px;font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 2px;font-size:15px}.card .note{color:var(--mute);font-size:12.5px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:30px;font-weight:700;line-height:1.15;margin:2px 0}
+.kpi .s{font-size:12.5px;color:var(--mute)}
+.kpi .s b{color:var(--g2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input,select{padding:8px 10px;border:1px solid #c9dccb;border-radius:8px;font-size:14px;background:#fff;font-family:inherit}
+.tools input{flex:1;min-width:180px}
+.login input{width:100%;margin-bottom:10px;padding:10px}
+button{border:0;border-radius:8px;padding:7px 12px;font-weight:600;cursor:pointer;background:#e6f4e3;color:var(--g1);font-family:inherit;font-size:13px}
+button:hover{background:#d5ecd0}
+button.pri{background:var(--g2);color:#fff}button.pri:hover{background:#27874e}
+button.bad{background:#fde7e3;color:var(--bad)}button.ghost{background:rgba(255,255,255,.15);color:#fff}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:#f8fbf7}
 .wrap{overflow-x:auto}
-input{width:100%;padding:9px 10px;border:2px solid #b7e4c0;border-radius:10px;font-size:15px;margin-bottom:10px}
-button{border:0;border-radius:99px;padding:7px 14px;font-weight:600;cursor:pointer;background:#e3f7dd;color:#14532d}
-button.pri{background:#2f9e5b;color:#fff}button.bad{background:#ffd9cf;color:#9a2f12}
-.tag{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;background:#eef2ee}.tag.admin{background:#d4f5c4;color:#1f6b2e}
-.msg{padding:10px 12px;border-radius:10px;background:#fff6d6;margin-bottom:12px;font-size:14px}
-pre{background:#f4fff0;border-radius:10px;padding:10px;overflow:auto;max-height:260px;font-size:12px}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;background:#eef2ee;color:#44594b}
+.tag.admin{background:#d6f1d6;color:#1b6b34}.tag.ok{background:#d6f1d6;color:#1b6b34}.tag.pend{background:#fdf0d5;color:var(--warn)}
+.msg{padding:10px 14px;border-radius:8px;background:#fff6d6;margin-bottom:14px}
+.bar{display:grid;grid-template-columns:130px 1fr 78px;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.bar .t{height:14px;background:#edf3eb;border-radius:0 4px 4px 0;position:relative}
+.bar .f{height:100%;background:var(--g2);border-radius:0 4px 4px 0;min-width:2px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.bar:hover .f{background:var(--g1)}
+svg text{font-family:inherit}
+#tip{position:fixed;pointer-events:none;background:#14281c;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;opacity:0;transition:opacity .1s;z-index:9}
+.detail-h{display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
-<header><h1>🌱 Brota · Administración</h1><span id="who"></span></header>
+<header><h1>🌱 Brota <span class="sub">· Panel de administración</span></h1><span id="who"></span></header>
 <main id="app"><div class="card">Cargando…</div></main>
+<div id="tip"></div>
 <script>
 "use strict";
 const sb=window.supabase.createClient("https://wvccfkytnxmhqyhidkfr.supabase.co","sb_publishable_ARsf2-ndIvoK0wt2fXITyw_a1BrhcSB");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let me=null,msg="";
+const SP={tomate:"Tomate",lechuga:"Lechuga",albahaca:"Albahaca",pimiento:"Pimiento",fresa:"Fresa",calabacin:"Calabacín",zanahoria:"Zanahoria",romero:"Romero"};
+const spName=t=>SP[t]||(t?t[0].toUpperCase()+t.slice(1):"—");
+const pct=(a,b)=>b?Math.round(a*100/b):0;
+const fmt=n=>Number(n).toLocaleString("es-ES");
+const dshort=d=>new Date(d).toLocaleDateString("es-ES",{day:"2-digit",month:"short"});
+let me=null,msg="",DB=null,filter={q:"",role:"all"};
+
+function tip(e,html){const t=$("tip");t.innerHTML=html;t.style.opacity=1;t.style.left=Math.min(e.clientX+14,innerWidth-180)+"px";t.style.top=(e.clientY+14)+"px";}
+function untip(){$("tip").style.opacity=0;}
+function bindTips(){document.querySelectorAll("[data-tip]").forEach(el=>{el.onmousemove=e=>tip(e,el.dataset.tip);el.onmouseleave=untip;});}
+
 async function init(){
   const {data}=await sb.auth.getSession();
-  if(!data.session){return login();}
+  if(!data.session)return login();
   const {data:p,error}=await sb.from("brota_profiles").select("id,email,role").eq("id",data.session.user.id).maybeSingle();
-  if(error||!p||p.role!=="admin"){return denied(data.session.user.email);}
-  me=p;$("who").innerHTML=esc(p.email)+' · <button id="out">Salir</button>';
+  if(error||!p||p.role!=="admin")return denied(data.session.user.email);
+  me=p;$("who").innerHTML=esc(p.email)+' <button class="ghost" id="rf">Actualizar</button> <button class="ghost" id="out">Salir</button>';
   $("out").onclick=async()=>{await sb.auth.signOut();location.reload();};
+  $("rf").onclick=()=>load();
   load();
 }
 function login(m){
-  $("app").innerHTML=`<div class="card" style="max-width:380px;margin:40px auto"><h2 style="margin-top:0">Acceso de administración</h2>${m?`<div class="msg">${esc(m)}</div>`:""}
+  $("app").innerHTML=`<div class="card login" style="max-width:380px;margin:50px auto"><h2 style="font-size:18px">Acceso de administración</h2><div class="note">Solo cuentas con rol de administrador.</div>${m?`<div class="msg">${esc(m)}</div>`:""}
   <input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password">
-  <button class="pri" id="go">Entrar</button></div>`;
-  $("go").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)return login("Email o contraseña incorrectos.");init();};
+  <button class="pri" id="go" style="width:100%;padding:10px">Entrar</button></div>`;
+  const go=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)return login("Email o contraseña incorrectos.");init();};
+  $("go").onclick=go;$("pw").onkeydown=e=>{if(e.key==="Enter")go();};
 }
 async function denied(email){
-  $("app").innerHTML=`<div class="card" style="max-width:480px;margin:40px auto"><h2 style="margin-top:0">Sin permiso</h2><p>La cuenta <b>${esc(email)}</b> no es administradora.</p><button id="out2">Cerrar sesión</button></div>`;
+  $("app").innerHTML=`<div class="card" style="max-width:480px;margin:50px auto"><h2>Sin permiso</h2><p>La cuenta <b>${esc(email)}</b> no es administradora.</p><button id="out2">Cerrar sesión</button></div>`;
   $("out2").onclick=async()=>{await sb.auth.signOut();location.reload();};
 }
+
 async function load(){
-  const [pr,ga]=await Promise.all([
+  const [pr,ga,st]=await Promise.all([
     sb.from("brota_profiles").select("id,email,display_name,role,created_at").order("created_at",{ascending:false}),
-    sb.from("brota_gardens").select("user_id,n_beds,n_plants,updated_at")]);
-  if(pr.error||ga.error)return $("app").innerHTML=`<div class="card">Error: ${esc((pr.error||ga.error).message)}</div>`;
-  const g={};ga.data.forEach(x=>g[x.user_id]=x);
-  const users=pr.data,plants=ga.data.reduce((a,x)=>a+x.n_plants,0),beds=ga.data.reduce((a,x)=>a+x.n_beds,0);
+    sb.from("brota_gardens").select("user_id,n_beds,n_plants,updated_at,data"),
+    sb.rpc("brota_admin_users")]);
+  const err=pr.error||ga.error;
+  if(err)return $("app").innerHTML=`<div class="card">Error: ${esc(err.message)}</div>`;
+  const status={};(st.data||[]).forEach(x=>status[x.id]=x);
+  DB={users:pr.data,gardens:ga.data,status,hasStatus:!st.error};
+  render();
+}
+
+function stats(){
+  const {users,gardens,status,hasStatus}=DB,g={};gardens.forEach(x=>g[x.user_id]=x);
+  const nU=users.length,nG=gardens.length;
+  const plants=gardens.reduce((a,x)=>a+x.n_plants,0),beds=gardens.reduce((a,x)=>a+x.n_beds,0);
   const week=users.filter(u=>Date.now()-new Date(u.created_at)<7*864e5).length;
-  $("app").innerHTML=(msg?`<div class="msg">${esc(msg)}</div>`:"")+`<div class="kpis">
-   <div class="kpi"><b>${users.length}</b><span>Usuarios</span></div>
-   <div class="kpi"><b>${week}</b><span>Nuevos esta semana</span></div>
-   <div class="kpi"><b>${ga.data.length}</b><span>Huertos guardados</span></div>
-   <div class="kpi"><b>${beds}</b><span>Bancales y macetas</span></div>
-   <div class="kpi"><b>${plants}</b><span>Plantas</span></div></div>
-   <div class="card"><h2 style="margin-top:0">Usuarios</h2><div class="wrap"><table><tr><th>Email</th><th>Nombre</th><th>Rol</th><th>Plantas</th><th>Alta</th><th>Acciones</th></tr>
-   ${users.map(u=>{const x=g[u.id];return `<tr><td>${esc(u.email)}</td><td>${esc(u.display_name)}</td><td><span class="tag ${u.role}">${u.role}</span></td><td>${x?x.n_plants:0}</td><td>${new Date(u.created_at).toLocaleDateString("es-ES")}</td>
-   <td>${x?`<button data-view="${u.id}">Ver huerto</button> `:""}${u.id!==me.id?`<button data-role="${u.id}" data-to="${u.role==="admin"?"user":"admin"}">${u.role==="admin"?"Quitar admin":"Hacer admin"}</button> `:""}${x&&u.id!==me.id?`<button class="bad" data-del="${u.id}">Borrar huerto</button>`:""}</td></tr>`;}).join("")}
-   </table></div></div><div id="detail"></div>`;
-  msg="";
+  const conf=users.filter(u=>status[u.id]&&status[u.id].confirmed).length;
+  const withPlants=gardens.filter(x=>x.n_plants>0).length;
+  const species={},logs={};
+  gardens.forEach(x=>{const d=x.data||{};(d.beds||[]).forEach(b=>(b.plants||[]).forEach(p=>species[p.type]=(species[p.type]||0)+1));(d.logs||[]).forEach(l=>logs[l.type]=(logs[l.type]||0)+1);});
+  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);days.push({d,n:0});}
+  users.forEach(u=>{const c=new Date(u.created_at);c.setHours(0,0,0,0);const f=days.find(x=>x.d.getTime()===c.getTime());if(f)f.n++;});
+  return {g,nU,nG,plants,beds,week,conf,withPlants,species,logs,days,hasStatus};
+}
+
+function kpi(l,v,s){return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;}
+
+function barsHtml(rows,total,unit){
+  if(!rows.length)return `<div class="note">Todavía no hay datos.</div>`;
+  const max=Math.max(...rows.map(r=>r[1]),1);
+  return rows.map(([n,v])=>`<div class="bar" data-tip="${esc(n)}: ${v} ${unit||""}${total?` (${pct(v,total)} %)`:""}"><span>${esc(n)}</span><div class="t"><div class="f" style="width:${v*100/max}%"></div></div><span class="v">${fmt(v)}${total?` · ${pct(v,total)} %`:""}</span></div>`).join("");
+}
+
+function columnChart(days){
+  const W=520,H=190,pl=26,pb=26,pt=10,n=days.length,bw=(W-pl)/n,max=Math.max(...days.map(d=>d.n),3);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Altas de usuarios en los últimos 14 días">`;
+  for(let i=0;i<=3;i++){const v=Math.round(max*i/3),y=H-pb-(H-pb-pt)*i/3;s+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="#e1ebdf"/><text x="${pl-6}" y="${y+4}" font-size="10" fill="#5f7366" text-anchor="end">${v}</text>`;}
+  days.forEach((d,i)=>{const h=(H-pb-pt)*d.n/max,x=pl+i*bw+bw*.18,w=bw*.64;
+    s+=`<rect x="${pl+i*bw}" y="0" width="${bw}" height="${H-pb}" fill="transparent" data-tip="${dshort(d.d)}: ${d.n} ${d.n===1?"alta":"altas"}"/>`;
+    if(d.n)s+=`<rect x="${x}" y="${H-pb-h}" width="${w}" height="${h}" rx="3" fill="#2f9e5b" pointer-events="none"/>`;
+    if(i%2===0||i===n-1)s+=`<text x="${pl+i*bw+bw/2}" y="${H-8}" font-size="10" fill="#5f7366" text-anchor="middle">${d.d.getDate()}/${d.d.getMonth()+1}</text>`;});
+  return s+`</svg>`;
+}
+
+function render(){
+  const S=stats(),{users,status}=DB;
+  const q=filter.q.toLowerCase(),list=users.filter(u=>(filter.role==="all"||u.role===filter.role)&&(!q||(u.email+" "+(u.display_name||"")).toLowerCase().includes(q)));
+  const sp=Object.entries(S.species).map(([k,v])=>[spName(k),v]).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const LN={riego:"Riegos",siembra:"Siembras",medicion:"Mediciones de tierra",poda:"Podas",cosecha:"Cosechas",nota:"Notas"};
+  const lg=Object.entries(S.logs).map(([k,v])=>[LN[k]||k[0].toUpperCase()+k.slice(1),v]).sort((a,b)=>b[1]-a[1]);
+  const funnel=[["Registrados",S.nU],...(S.hasStatus?[["Correo confirmado",S.conf]]:[]),["Con huerto guardado",S.nG],["Con plantas",S.withPlants]];
+  const rows=list.map(u=>{const x=S.g[u.id],s=status[u.id];
+    return `<tr><td>${esc(u.email)}</td><td>${esc(u.display_name)}</td><td><span class="tag ${u.role}">${u.role==="admin"?"Admin":"Usuario"}</span></td>
+    <td>${S.hasStatus?`<span class="tag ${s&&s.confirmed?"ok":"pend"}">${s&&s.confirmed?"Confirmado":"Pendiente"}</span>`:"—"}</td>
+    <td class="n">${x?x.n_beds:0}</td><td class="n">${x?x.n_plants:0}</td><td>${new Date(u.created_at).toLocaleDateString("es-ES")}</td>
+    <td>${x?`<button data-view="${u.id}">Ver huerto</button> `:""}${u.id!==me.id?`<button data-role="${u.id}" data-to="${u.role==="admin"?"user":"admin"}">${u.role==="admin"?"Quitar admin":"Hacer admin"}</button> `:""}${x&&u.id!==me.id?`<button class="bad" data-del="${u.id}">Borrar huerto</button>`:""}</td></tr>`;}).join("");
+  $("app").innerHTML=(msg?`<div class="msg">${esc(msg)}</div>`:"")+`
+  <div class="kpis">
+   ${kpi("Usuarios",fmt(S.nU),`<b>+${S.week}</b> esta semana`)}
+   ${S.hasStatus?kpi("Confirmados",pct(S.conf,S.nU)+" %",`${S.conf} de ${S.nU} cuentas`):""}
+   ${kpi("Con huerto",pct(S.nG,S.nU)+" %",`${S.nG} huertos guardados`)}
+   ${kpi("Plantas",fmt(S.plants),`${S.nG?(S.plants/S.nG).toFixed(1).replace(".",","):0} por huerto`)}
+   ${kpi("Bancales y macetas",fmt(S.beds),`${S.nG?(S.beds/S.nG).toFixed(1).replace(".",","):0} por huerto`)}
+  </div>
+  <div class="grid2">
+   <div class="card"><h2>Altas de usuarios</h2><div class="note">Últimos 14 días</div>${columnChart(S.days)}</div>
+   <div class="card"><h2>Embudo de usuarios</h2><div class="note">De registrarse a usar la app (% sobre registrados)</div>${barsHtml(funnel,S.nU,"usuarios")}</div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h2>Plantas por especie</h2><div class="note">Entre todos los huertos guardados (% sobre ${fmt(S.plants)} plantas)</div>${barsHtml(sp,S.plants,"plantas")}</div>
+   <div class="card"><h2>Actividad registrada</h2><div class="note">Riegos, siembras y demás apuntes de los usuarios</div>${barsHtml(lg,0,"registros")}</div>
+  </div>
+  <div class="card"><div class="detail-h"><div><h2>Usuarios</h2><div class="note">${list.length} de ${S.nU} · gestiona roles y huertos</div></div></div>
+   <div class="tools"><input id="q" placeholder="Buscar por email o nombre…" value="${esc(filter.q)}"><select id="rf2"><option value="all">Todos los roles</option><option value="admin"${filter.role==="admin"?" selected":""}>Admins</option><option value="user"${filter.role==="user"?" selected":""}>Usuarios</option></select></div>
+   <div class="wrap"><table><tr><th>Email</th><th>Nombre</th><th>Rol</th><th>Correo</th><th class="n">Bancales</th><th class="n">Plantas</th><th>Alta</th><th>Acciones</th></tr>${rows||`<tr><td colspan="8">Sin resultados.</td></tr>`}</table></div></div>
+  <div id="detail"></div>`;
+  msg="";bindTips();
+  const q2=$("q");q2.oninput=()=>{filter.q=q2.value;const p=q2.selectionStart;render();$("q").focus();$("q").setSelectionRange(p,p);};
+  $("rf2").onchange=e=>{filter.role=e.target.value;render();};
   document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc("brota_set_role",{target:b.dataset.role,new_role:b.dataset.to});msg=error?"Error: "+error.message:"Rol actualizado.";load();});
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("¿Borrar el huerto de este usuario? No se puede deshacer."))return;const {error}=await sb.from("brota_gardens").delete().eq("user_id",b.dataset.del);msg=error?"Error: "+error.message:"Huerto borrado.";load();});
 }
-async function view(id){
-  const {data,error}=await sb.from("brota_gardens").select("data").eq("user_id",id).maybeSingle();
-  if(error||!data)return;
-  const d=data.data,rows=(d.beds||[]).map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.soil)}</td><td>${(b.plants||[]).map(p=>esc(p.type)).join(", ")}</td></tr>`).join("");
-  $("detail").innerHTML=`<div class="card"><h2 style="margin-top:0">${esc(d.garden&&d.garden.name)}</h2><table><tr><th>Elemento</th><th>Tierra</th><th>Plantas</th></tr>${rows}</table></div>`;
+
+function view(id){
+  const x=DB.gardens.find(g=>g.user_id===id);if(!x)return;
+  const d=x.data||{},u=DB.users.find(u=>u.id===id);
+  const rows=(d.beds||[]).map(b=>`<tr><td>${esc(b.name)}</td><td>${b.kind==="round"?"Maceta":"Bancal"}</td><td>${esc(b.soil)}</td><td>${(b.plants||[]).map(p=>esc(spName(p.type))).join(", ")||"—"}</td></tr>`).join("");
+  $("detail").innerHTML=`<div class="card"><div class="detail-h"><div><h2>${esc(d.garden&&d.garden.name)||"Huerto"}</h2><div class="note">${esc(u?u.email:"")} · ${x.n_beds} elementos · ${x.n_plants} plantas · actualizado ${new Date(x.updated_at).toLocaleString("es-ES")}</div></div></div><div class="wrap"><table><tr><th>Elemento</th><th>Tipo</th><th>Tierra</th><th>Plantas</th></tr>${rows}</table></div></div>`;
   $("detail").scrollIntoView({behavior:"smooth"});
 }
 init();
