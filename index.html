@@ -289,18 +289,21 @@ function waterText(pl,bed){
 
 /* ===================== tareas de hoy ===================== */
 function fixedAfter(b,key,m){return S.logs.some(l=>l.type==="trat"&&l.bed===b.id&&l.key===key&&m&&l.date>=m.date);}
+const cnt=a=>{const m={};a.forEach(n=>m[n]=(m[n]||0)+1);return Object.keys(m).map(n=>m[n]>1?`${n} (×${m[n]})`:n).join(", ");};
 function tasks(){
   const out=[],t=todayStr();
   for(const b of S.beds){
-    const due=[];
+    const due=[],cold=[],hot=[];
     for(const pl of b.plants){
       const sp=SPECIES[pl.type],ws=waterState(pl,b);
       if(ws.k==="due"||ws.k==="late")due.push({pl:pl,ws:ws});
       if(stageOf(pl).ready)out.push({id:"h"+pl.id,ic:"🧺",txt:`${plantName(pl)} está lista para cosechar`,sub:b.name,btn:"Cosechar",act:"harvest",bed:b.id,pl:pl.id});
-      if(S.weather==="helada"&&sp.cold&&!covered(pl,b))out.push({id:"c"+pl.id,ic:"🧣",txt:`Cubre del frío: ${plantName(pl)}`,sub:`${b.name} · hiela hoy y no aguanta bajo cero`,btn:"Cubierta",act:"cover",bed:b.id,pl:pl.id,late:true});
-      if(S.weather==="calor"&&sp.heat&&!covered(pl,b))out.push({id:"s"+pl.id,ic:"⛱️",txt:`Dale sombra: ${plantName(pl)}`,sub:`${b.name} · calor fuerte, riega al atardecer`,btn:"Hecho",act:"cover",bed:b.id,pl:pl.id,late:true});
+      if(S.weather==="helada"&&sp.cold&&!covered(pl,b))cold.push(pl);
+      if(S.weather==="calor"&&sp.heat&&!covered(pl,b))hot.push(pl);
     }
-    if(due.length)out.push({id:"w"+b.id,ic:"💧",txt:`Regar ${b.name}`,sub:due.map(d=>plantName(d.pl)).join(", "),btn:"Regado",act:"waterBed",bed:b.id,late:due.some(d=>d.ws.k==="late")});
+    if(cold.length)out.push({id:"c"+b.id,ic:"🧣",txt:`Cubre del frío: ${b.name}`,sub:`${cnt(cold.map(plantName))} · hiela hoy y no aguanta bajo cero`,btn:"Cubierta",act:"cover",bed:b.id,late:true});
+    if(hot.length)out.push({id:"s"+b.id,ic:"⛱️",txt:`Dale sombra: ${b.name}`,sub:`${cnt(hot.map(plantName))} · calor fuerte, riega al atardecer`,btn:"Hecho",act:"cover",bed:b.id,late:true});
+    if(due.length)out.push({id:"w"+b.id,ic:"💧",txt:`Regar ${b.name}`,sub:cnt(due.map(d=>plantName(d.pl))),btn:"Regado",act:"waterBed",bed:b.id,late:due.some(d=>d.ws.k==="late")});
     const m=latest(b);
     if(b.plants.length&&(!m||dayDiff(m.date,t)>30))out.push({id:"m"+b.id,ic:"🔬",txt:m?`Mide de nuevo la tierra de ${b.name}`:`Mide la tierra de ${b.name}`,sub:m?`Última medición ${ago(dayDiff(m.date,t))}`:"Todavía no tiene análisis",btn:"Medir",act:"measure",bed:b.id});
     const seen={};
@@ -399,7 +402,7 @@ function viewHoy(){
   `<p class="sub" style="margin:0 2px 8px">${WEATHER[S.weather].icon} ${WEATHER[S.weather].label} en ${curLoc().name}${S.weather==="lluvia"?". Hoy llueve: no hace falta regar.":S.weather==="helada"?". Hiela: protege las plantas sensibles.":S.weather==="calor"?". Calor fuerte: riega al atardecer.":"."}</p>`+
   (tk.length?tk.map(x=>`<div class="task ${x.late?"late":""}"><span class="ti" aria-hidden="true">${x.ic}</span><div class="tx"><b>${esc(x.txt)}</b><small>${esc(x.sub||"")}</small></div><button class="btn sm pri" data-task="${x.id}">${x.btn}</button></div>`).join(""):
    `<div class="card empty">🎉 No tienes tareas pendientes.<br>${S.beds.length?"Tus plantas están al día.":"Añade bancales y plantas en el Plano para que te avise."}</div>`)+
-  `<div class="card"><b>Qué se puede sembrar en ${MONTHS[m-1]}</b><div class="mrow">${sow.map(k=>`<span class="cp ok">${SPECIES[k].emoji} ${SPECIES[k].name}</span>`).join("")||"Nada este mes."}</div></div>`;
+  `<div class="card"><b>Qué se puede sembrar en ${MONTHS[m-1]}</b><div class="mrow">${sow.map(k=>`<span class="cp ok">${SPECIES[k].emoji} ${SPECIES[k].name}</span>`).join("")||"Este mes toca descansar: con el frío y las pocas horas de sol, ninguna de estas plantas se siembra ahora. Aprovecha para preparar la tierra y medir el pH."}</div></div>`;
 }
 const LOGI={riego:"💧",trat:"🧪",poda:"✂️",cosecha:"🧺",nota:"📝",medicion:"🔬",siembra:"🌱"};
 const LOGN={riego:"Riego",trat:"Tratamiento",poda:"Poda",cosecha:"Cosecha",nota:"Nota",medicion:"Medición de tierra",siembra:"Siembra"};
